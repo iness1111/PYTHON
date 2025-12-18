@@ -1,4 +1,3 @@
-# Corpus.py
 import pandas as pd
 import pickle
 from Document import Document
@@ -15,33 +14,28 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 class Corpus:
-    _instance = None  # Singleton TD5P4
+    _instance = None  # Singleton 
     
-    def __new__(cls, *args, **kwargs): # TD5P4 garantit qu’un seul objet Corpus peut exister
+    def __new__(cls, *args, **kwargs): # on garantit qu’on a un seul corpus 
         if cls._instance is None:
             cls._instance = super(Corpus, cls).__new__(cls)
         return cls._instance
 
     def __init__(self, nom):
-        self.nom = nom # le nom du corpus
-        self.id2doc = {} # le dictionnaire des documents
-        self.authors = {} # le dictionnaire des auteurs
-        self.ndoc = 0 # comptage des documents
-        self.naut = 0 #  comptage des auteurs
+        self.nom = nom #  nom  corpus
+        self.id2doc = {} # dict des doc
+        self.authors = {} #dict des auteurs
+        self.ndoc = 0 # nb documents
+        self.naut = 0 #  nb auteurs
         self._full_text = None # text concatené pour ne pas reconstruire la chaine a chaque search
 
-        self.vocab = {}          # dictionary {word: {"id":..., "total_occurrences":..., "document_frequency":...}}
+        self.vocab = {}         
         self.mat_TF = None       # sparse CSR matrix of TF
         self.mat_TFXIDF = None   # sparse CSR matrix of TF-IDF
 
 
-    # -----------------------------
-    #  MÉTHODES D’AJOUT
-    # -----------------------------
-    def add_document(self, document):
-        """
-        Ajoute un document au corpus et met à jour les auteurs.
-        """
+    
+    def add_document(self, document):# Ajoute un document au corpus et met à jour les auteurs.
         doc_id = self.ndoc + 1
         self.id2doc[doc_id] = document
         self.ndoc += 1
@@ -54,9 +48,8 @@ class Corpus:
         self.authors[auteur_nom].add(doc_id, document)
         self.naut = len(self.authors)
 
-    # -----------------------------
-    #  AFFICHAGE
-    # -----------------------------
+
+    
     def show_by_date(self, n=5):
         """
         Affiche les n documents les plus récents.
@@ -67,12 +60,10 @@ class Corpus:
             reverse=True
         )
         for doc in docs_sorted[:n]:
-            print(f"{doc.date} — {doc.titre} ({doc.auteur})")
+            print(f"{doc.date} — { doc.titre} ({doc.auteur})")
 
-    def show_by_title(self, n=5):
-        """
-        Affiche les n premiers documents triés par titre.
-        """
+    
+    def show_by_title(self, n=5):# Affiche les n premiers documents triés par titre.
         docs_sorted = sorted(
             self.id2doc.values(),
             key=lambda d: d.titre.lower()
@@ -84,7 +75,6 @@ class Corpus:
         return f"<Corpus '{self.nom}' — {self.ndoc} docs / {self.naut} auteurs>"
 
     
-    # new one (clean save)
     def save(self, filename, min_length=20, clean=True):
         if clean:
             self.remove_small_docs(min_length=min_length)
@@ -114,7 +104,7 @@ class Corpus:
         corpus = Corpus(name)
     
         for _, row in df.iterrows():
-            # fallback to generic document if 'type' missing
+            # default document type si type missing
             doc_type = row.get("type", "csv")
             texte = row["texte"]
             titre = row["titre"]
@@ -123,7 +113,7 @@ class Corpus:
             url = row.get("url", "")
             nb_comments = int(row.get("nb_comments", 0))
     
-            # Use factory to create the right document type
+            # to create the right document type
             doc = Corpus.factory(
                 texte=texte,
                 titre=titre,
@@ -140,36 +130,29 @@ class Corpus:
 
     
 
-    def doc_stats(self):
-        """
-        For each document, print the number of words and sentences.
-        Simplified: words split by spaces, sentences split by periods.
-        """
+    def doc_stats(self):# For each document, print the number of words and sentences.
         for doc_id, doc in self.id2doc.items():
             text = str(doc.texte)
             word_count = len(text.split())
             sentence_count = len(text.split('.'))
             print(f"Doc {doc_id}: '{doc.titre}' — Words: {word_count}, Sentences: {sentence_count}")
 
-    def remove_small_docs(self, min_length=20):
-        """
-        Remove documents whose text is smaller than min_length characters.
-        """
+    def remove_small_docs(self, min_length=20):# Remove documents where text is smaller than min_length 
         to_remove = [doc_id for doc_id, doc in self.id2doc.items() if len(str(doc.texte)) < min_length]
         for doc_id in to_remove:
             removed_doc = self.id2doc.pop(doc_id)
             print(f"Removed Doc {doc_id}: '{removed_doc.titre}' ({len(str(removed_doc.texte))} chars)")
         self.update_counts() 
 
+   
     def update_counts(self):
         self.ndoc = len(self.id2doc)
         self.naut = len(self.authors)
  
-    def get_full_text(self):
-        """
-        Return a single string containing all documents' texts joined together.
-        Useful for TD 6 Partie 1 and 2.
-        """
+   
+    
+    
+    def get_full_text(self):# Return a single string containing all documents' texts joined together.
         
         full_text = []
         for doc in self.id2doc.values():   # make sure self.documents is not empty!
@@ -183,11 +166,8 @@ class Corpus:
 
     # FACTORY PATTERN TD5P4
     @staticmethod 
-    def factory(texte, titre, auteur, date, source, url="", nb_comments=0):
-        """
-        Factory : crée automatiquement le bon type de document selon la source.
-        """
-        texte = " ".join(texte.split())  # nettoyage minimal
+    def factory(texte, titre, auteur, date, source, url="", nb_comments=0):# Factory : crée automatiquement le bon type de document selon la source.
+        texte = " ".join(texte.split()) 
         
         if source == "reddit":
             return RedditDocument(titre, auteur, date, url, texte, nb_comments)
@@ -219,12 +199,12 @@ class Corpus:
         doc = self.id2doc[doc_id]
         words = self.nettoyer_texte(doc.texte).split()
     
-        # Find all indices where any query word appears
+        # trouve les indices where il ya mot de req
         indices = [i for i, w in enumerate(words) if w in query_words]
         if not indices:
             return ""  # none of the query words found
     
-        # Take first match
+        #keep first match
         idx = indices[0]
     
         start = max(0, idx - window)
@@ -232,7 +212,7 @@ class Corpus:
     
         snippet = words[start:end]
     
-        # Highlight all query words
+        # highlight all query words
         snippet = [f"**{w}**" if w in query_words else w for w in snippet]
     
         return " ".join(snippet)
@@ -241,9 +221,7 @@ class Corpus:
     
 
 
-     # ----------------------------
-    # Part 2.1: Text cleaning
-    # ----------------------------
+
     @staticmethod
     def nettoyer_texte(text):
         text = str(text).lower()
@@ -253,18 +231,11 @@ class Corpus:
         text = re.sub(r"\s+", " ", text).strip()   # remove extra spaces
         return text
 
-    # ----------------------------
-    # Part 2.2-2.4: Statistics
-    # ----------------------------
-    # stop_words = set(stopwords.words('english'))  # set of stopwords for fast lookup
 
-    def get_vocab(self, stop_words=None):
-        """
-        Returns the unique vocabulary of the corpus, sorted alphabetically.
-        """
-        if stop_words is None:
-            stop_words = set()
+    def get_vocab(self, stop_words=None): # returns the unique vocabulary of the corpus
         
+        if stop_words is None:
+            stop_words = set()    
         vocab = set()
         for doc in self.id2doc.values():
             cleaned_text = self.nettoyer_texte(doc.texte)
@@ -276,26 +247,14 @@ class Corpus:
 
     
 
-    # ----------------------------
-    # 1.1 Build vocabulary
-    # ----------------------------
-    def build_vocab_dict(self, stop_words=None):
-        """
-        Builds a vocabulary dictionary using get_vocab().
-        Keys = words
-        Values = {
-            'id': unique ID,
-            'total_occurrences': 0,
-            'document_frequency': 0
-        }
-        """
+    def build_vocab_dict(self, stop_words=None):# make a vocabulary dictionary using get_vocab().
         if stop_words is None:
             stop_words = set()
     
-        # 1️⃣ Get sorted unique vocab
+        #  unique vocab trié
         vocab_list = self.get_vocab(stop_words=stop_words)
     
-        # 2️⃣ Initialize dictionary
+    
         vocab_dict = {
             w: {
                 "id": idx + 1,
@@ -308,10 +267,8 @@ class Corpus:
         return vocab_dict
 
 
-    # ----------------------------
-    # 1.2 Build TF matrix
-    # ----------------------------
-    def build_TF_matrix(self, stop_words=None):   # Each row = a document, each column = a word
+   
+    def build_TF_matrix(self, stop_words=None):   # 1 row = a document, 1 column = a word
         vocab_dict = self.build_vocab_dict(stop_words)
         n_docs = len(self.id2doc)
         n_words = len(vocab_dict)
@@ -331,31 +288,27 @@ class Corpus:
         mat_TF = csr_matrix((data, (rows, cols)), shape=(n_docs, n_words))
         return mat_TF, vocab_dict
 
-    # ----------------------------
-    # 1.3 Update vocab stats
-    # ----------------------------
+   
     @staticmethod  
-    def update_vocab_stats(mat_TF, vocab_dict):
-        n_words = mat_TF.shape[1]
+    def update_vocab_stats(matTF, vocab_dict):
+        n_words = matTF.shape[1]
         for word, info in vocab_dict.items():
             col_idx = info["id"] - 1
-            col = mat_TF[:, col_idx].toarray().flatten()
+            col = matTF[:, col_idx].toarray().flatten()
             info["total_occurrences"] = int(col.sum())
             info["document_frequency"] = int(np.count_nonzero(col))
         return vocab_dict
 
-    # ----------------------------
-    # 1.4 Build TF-IDF matrix
-    # ----------------------------
+    
     @staticmethod
-    def build_TF_IDF_matrix(mat_TF, vocab_dict): 
-        N = mat_TF.shape[0]  # number of documents
-        n_words = mat_TF.shape[1]
+    def build_TF_IDF_matrix(matTF, vocab_dict): 
+        N = matTF.shape[0]  # number of documents
+        n_words = matTF.shape[1]
         idf = np.zeros(n_words)
         for word, info in vocab_dict.items():
             col_idx = info["id"] - 1
             df = info["document_frequency"]
             idf[col_idx] = np.log((N + 1) / (df + 1)) + 1  # smooth IDF
 
-        mat_TF_IDF = mat_TF.multiply(idf)
+        mat_TF_IDF = matTF.multiply(idf)
         return mat_TF_IDF

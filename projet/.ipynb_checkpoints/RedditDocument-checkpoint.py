@@ -1,4 +1,3 @@
-# RedditDocument.py
 from Document import Document
 import praw
 import datetime
@@ -38,7 +37,7 @@ class RedditDocument(Document):
             raw_docs.append({
                 "titre": post.title,
                 "auteur": str(post.author),
-                "date": datetime.datetime.fromtimestamp(post.created_utc).strftime('%Y-%m-%d %H:%M:%S'),
+                "date":  datetime.datetime.fromtimestamp(post.created_utc).strftime('%Y-%m-%d %H:%M:%S'),
                 "url": post.url,
                 "texte": post.selftext,
                 "nb_comments": post.num_comments

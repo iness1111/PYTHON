@@ -1,10 +1,6 @@
-# Document.py
 from datetime import datetime
 
 class Document:
-    """
-    Classe représentant un document textuel avec ses métadonnées.
-    """
 
     def __init__(self, titre, auteur, date, url, texte):
         self.titre = titre
@@ -16,7 +12,6 @@ class Document:
 
 
     def afficher(self):
-        """Affiche toutes les informations du document."""
         print(f"Titre : {self.titre}")
         print(f"Auteur : {self.auteur}")
         print(f"Date : {self.date}")
@@ -25,7 +20,6 @@ class Document:
         print(f"Type : {self._type}")
 
     def __str__(self):
-        """Renvoie une version courte et lisible de l'objet."""
         return f"[{self._type}] {self.titre} — {self.auteur} ({self.date})"
 
     def getType(self):
@@ -41,9 +35,6 @@ class Document:
         date_col="Date",
         url_col="URL"
     ):
-        """
-        Generic CSV fetcher: returns raw rows as dicts
-        (NOT Document objects)
-        """
+        
         df = pd.read_csv(file_path)
         return df

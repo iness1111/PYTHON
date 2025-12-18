@@ -1,4 +1,3 @@
-# ArxivDocument.py
 from Document import Document
 import urllib.request as libreq
 import xmltodict
@@ -24,13 +23,13 @@ class ArxivDocument(Document):
         url = f"http://export.arxiv.org/api/query?search_query=all:{theme}&start=0&max_results={max_results}"
         req = libreq.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
         data = libreq.urlopen(req).read()
-        feed = xmltodict.parse(data)
+        feed = xmltodict.parse(data) # convert xml into python dict
     
         entries = feed["feed"].get("entry", [])
         if not isinstance(entries, list):
             entries = [entries]
     
-        raw_docs = []
+        raw_docs = [] # clean docs 
     
         for entry in entries:
             authors = (
@@ -44,7 +43,7 @@ class ArxivDocument(Document):
                 if l.get("@rel") == "alternate":
                     url_link = l.get("@href", "")
     
-            raw_docs.append({
+            raw_docs.append({ # rajouter to dict des doc
                 "titre": entry["title"].strip(),
                 "auteur": authors[0],
                 "date": entry["published"],

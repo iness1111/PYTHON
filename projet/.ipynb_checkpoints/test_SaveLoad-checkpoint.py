@@ -3,10 +3,13 @@ import os
 from Corpus import Corpus
 from testSearch import MockCorpus  # reuse mock
 
+# dans ce fichier on a tester plusieurs fonctions de la classe Corpus 
+
 class TestCorpusIO(unittest.TestCase):
 
     def setUp(self):
         self.filename = "test_corpus.csv"
+        
         self.corpus = MockCorpus()
 
     def tearDown(self):
@@ -24,5 +27,6 @@ class TestCorpusIO(unittest.TestCase):
 
         self.assertEqual(len(loaded.id2doc), 3)
         self.assertEqual(loaded.id2doc[1].titre, "Doc 1")
+        
 if __name__ == "__main__":
     unittest.main()
