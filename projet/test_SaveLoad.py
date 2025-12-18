@@ -3,7 +3,7 @@ import os
 from Corpus import Corpus
 from testSearch import MockCorpus  # reuse mock
 
-# dans ce fichier on a tester plusieurs fonctions de la classe Corpus 
+# dans ce fichier on a tester plusieurs fonctions de la classe  Corpus 
 
 class TestCorpusIO(unittest.TestCase):
 
